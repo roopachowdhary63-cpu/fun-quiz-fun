@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz App</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(to bottom, #4facfe, #00f2fe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* App container */
+        #app {
+            width: 350px;
+            height: 600px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        #title {
+            background: #4facfe;
+            color: white;
+            padding: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Quiz box */
+        #quiz-box {
+            padding: 20px;
+            flex: 1;
+        }
+
+        button.option {
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            background-color: #eef4ff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        button.option:hover {
+            transform: scale(1.03);
+        }
+
+        #nextBtn {
+            display: none;
+            width: 100%;
+            padding: 12px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        #result {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .correct {
+            background-color: #a5f3a5 !important;
+        }
+
+        .wrong {
+            background-color: #ff9e9e !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="app">
+    <div id="title">🎮 Quiz App</div>
+
+    <div id="quiz-box">
+        <h3 id="question"></h3>
+
+        <button class="option" onclick="checkAnswer(0)" id="opt0"></button>
+        <button class="option" onclick="checkAnswer(1)" id="opt1"></button>
+        <button class="option" onclick="checkAnswer(2)" id="opt2"></button>
+        <button class="option" onclick="checkAnswer(3)" id="opt3"></button>
+
+        <p id="result"></p>
+
+        <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+</div>
+
+<!-- Sounds -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+
+<script>
+let questions = [
+    { q: "Which month has 28 days?", options: ["February","June","All months","None"], answer: 2 },
+    { q: "What has hands but cannot clap?", options: ["Monkey","Clock","Robot","Baby"], answer: 1 },
+    { q: "What has a face and two hands but no arms or legs?", options: ["Clock","Person","Doll","Statue"], answer: 0 },
+    { q: "What gets wetter the more it dries?", options: ["Water","Towel","Rain","Sun"], answer: 1 },
+    { q: "What has one eye but cannot see?", options: ["Needle","Cyclops","Camera","Storm"], answer: 0 },
+    { q: "What goes up but never comes down?", options: ["Ball","Age","Smoke","Rain"], answer: 1 },
+    { q: "If you drop a yellow hat in the Red Sea, what does it become?", options: ["Red","Wet","Lost","Floating"], answer: 1 },
+    { q: "What has keys but can't open locks?", options: ["Keyboard","Piano","Map","Both A & B"], answer: 3 },
+    { q: "What can travel around the world while staying in the same place?", options: ["Plane","Stamp","Sun","Bird"], answer: 1 },
+    { q: "What has a neck but no head?", options: ["Bottle","Shirt","Guitar","All"], answer: 3 }
+];
+
+let currentQ = 0;
+let score = 0;
+
+function loadQuestion() {
+    document.getElementById("question").innerText = questions[currentQ].q;
+
+    for (let i = 0; i < 4; i++) {
+        let btn = document.getElementById("opt" + i);
+        btn.innerText = questions[currentQ].options[i];
+        btn.disabled = false;
+        btn.classList.remove("correct", "wrong");
+    }
+
+    document.getElementById("result").innerText = "";
+    document.getElementById("nextBtn").style.display = "none";
+}
+
+function checkAnswer(index) {
+    let correct = questions[currentQ].answer;
+
+    for (let i = 0; i < 4; i++) {
+        document.getElementById("opt" + i).disabled = true;
+    }
+
+    if (index == correct) {
+        score++;
+        document.getElementById("result").innerText = "✅ Correct!";
+        document.getElementById("opt" + index).classList.add("correct");
+        document.getElementById("correctSound").play();
+    } else {
+        document.getElementById("result").innerText = "❌ Wrong!";
+        document.getElementById("opt" + index).classList.add("wrong");
+        document.getElementById("opt" + correct).classList.add("correct");
+        document.getElementById("wrongSound").play();
+    }
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+function nextQuestion() {
+    currentQ++;
+
+    if (currentQ < questions.length) {
+        loadQuestion();
+    } else {
+        let message = "";
+
+        if (score == questions.length) {
+            message = "🔥 Perfect!";
+        } else if (score >= 7) {
+            message = "😎 Good job!";
+        } else {
+            message = "😂 Try again!";
+        }
+
+        document.getElementById("quiz-box").innerHTML =
+            "<h2>🎉 Game Over</h2>" +
+            "<p>Your Score: " + score + " / " + questions.length + "</p>" +
+            "<p>" + message + "</p>";
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
